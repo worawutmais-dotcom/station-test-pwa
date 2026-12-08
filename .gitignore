@@ -2,3 +2,5 @@
 Thumbs.db
 *.pptx
 node_modules/
+output/
+.playwright-cli/

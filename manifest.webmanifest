@@ -1,1 +1,1 @@
-{"name":"Station Test | Tomorrowland Thailand","short_name":"Station Test","start_url":"./","display":"standalone","background_color":"#f6f9fb","theme_color":"#102a43","icons":[]}
+{"name":"Station Test | Tomorrowland Thailand","short_name":"Station Test","start_url":"./","display":"standalone","orientation":"portrait-primary","background_color":"#f6f9fb","theme_color":"#102a43","icons":[{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
