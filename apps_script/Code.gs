@@ -49,13 +49,19 @@ function getFolder_(root, path) {
   return cur;
 }
 function uploadPhoto_(p) {
+  const h = ['Media ID','Round','Entity Type','Entity Name','Category','File Name','Drive URL','Uploaded At'];
+  const sh = getSheet_(p.sheetId,'Photo Register',h);
+  // Idempotency: if this mediaId was already uploaded, do not create a duplicate Drive file.
+  const mediaId = p.mediaId || '';
+  if (mediaId) {
+    const last = sh.getLastRow();
+    if (last > 1 && sh.getRange(2,1,last-1,1).createTextFinder(mediaId).matchEntireCell(true).findNext()) return;
+  }
   const root = DriveApp.getFolderById(p.driveFolderId);
   const folder = getFolder_(root,['Station_Test',p.round,p.entityType,p.entityName]);
   const bytes = Utilities.base64Decode(p.base64);
   const blob = Utilities.newBlob(bytes,p.mimeType || 'image/jpeg',p.name || 'photo.jpg');
   const file = folder.createFile(blob);
   // No anyone-with-link permission is created: the file inherits the private folder policy.
-  const h = ['Round','Entity Type','Entity Name','Category','File Name','Drive URL','Uploaded At'];
-  const sh = getSheet_(p.sheetId,'Photo Register',h);
-  sh.appendRow([p.round,p.entityType,p.entityName,p.category,file.getName(),file.getUrl(),new Date()]);
+  sh.appendRow([mediaId,p.round,p.entityType,p.entityName,p.category,file.getName(),file.getUrl(),new Date()]);
 }
