@@ -1,0 +1,81 @@
+/* Minimal theme — loaded last, flattens the UI to a clean, low-chrome look.
+   Neutral greys + one muted teal accent; no gradients, minimal shadows. */
+:root{
+  --navy:#1f2937; --teal:#0f766e; --lime:#0f766e;
+  --ink:#1f2937; --muted:#6b7280; --line:#e9ecef; --paper:#fafafa;
+  --pass:#15803d; --fail:#b91c1c; --na:#9ca3af;
+  --accent:#0f766e; --accent-soft:#e8f3f1;
+}
+body{background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;}
+
+/* Sidebar: flat, quiet */
+.sidebar{background:#1f2937;box-shadow:none;}
+.brand-mark{background:var(--accent);box-shadow:none;}
+.brand{border-bottom:1px solid rgba(255,255,255,.08);}
+.nav-link{color:#cbd5e1;font-weight:600;}
+.nav-link .nav-icon{color:#94a3b8;}
+.nav-link:hover{background:rgba(255,255,255,.06);}
+.nav-link.active{background:rgba(255,255,255,.1);color:#fff;}
+.nav-link.active:before{background:var(--accent);}
+.nav-link.active .nav-icon{color:#5eead4;}
+
+/* Topbar */
+.topbar{box-shadow:none;border-bottom:1px solid var(--line);}
+.topbar h1{font-weight:700;letter-spacing:-.2px;}
+.eyebrow{color:var(--muted);font-weight:700;letter-spacing:1px;}
+
+/* Cards: flat, 1px border, no shadow */
+.card{border:1px solid var(--line);box-shadow:none;border-radius:12px;}
+.metric-value{color:var(--ink);font-weight:700;letter-spacing:-.5px;}
+.metric-label{color:var(--muted);font-weight:600;letter-spacing:.4px;}
+
+/* Buttons: flat accent, calm */
+button{background:var(--accent);box-shadow:none;font-weight:600;border-radius:9px;}
+button:hover{filter:none;background:#0b5c56;}
+button.secondary,.round-picker #syncBtn,.back{background:#f1f3f5;color:#374151;}
+button.secondary:hover{background:#e9ecef;}
+.icon-button{background:none;color:#6b7280;}
+
+/* Inputs */
+select,input,textarea{border:1px solid #d9dee3;border-radius:9px;background:#fff;}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent);}
+
+/* Tags: subtle */
+.tag{background:#f1f3f5;color:#4b5563;font-weight:600;border-radius:999px;}
+.tag.complete{background:#e7f6ec;color:#15803d;}
+.tag.pending{background:#fff4e5;color:#b45309;}
+
+/* Hero / callout: flat, not gradient */
+.mobile-start{background:#1f2937;box-shadow:none;border:0;}
+.mobile-start .eyebrow{color:#5eead4;}
+.mobile-start button{background:var(--accent);color:#fff;box-shadow:none;}
+.report-callout{background:#1f2937;box-shadow:none;}
+.report-callout p{color:#cbd5e1;}
+.report-callout button{background:var(--accent);color:#fff;}
+
+/* Station cards & quick picker: flat */
+.station-card{border:1px solid var(--line);border-left:3px solid transparent;box-shadow:none;}
+.station-card:hover{border-color:#cbd5e1;border-left-color:var(--accent);transform:none;box-shadow:none;}
+.station-no{color:var(--accent);}
+.quick-station{background:#fff;border:1px solid var(--line);}
+.quick-station strong{background:var(--accent);}
+.quick-station:hover,.quick-station:focus-visible{background:var(--accent-soft);border-color:var(--accent);}
+.map-pin{background:var(--accent);}
+.map-pin:hover{background:#0b5c56;}
+
+/* Test form */
+.rat-label{background:#1f2937;}
+.test-card{border:1px solid var(--line);}
+.choice{background:#f1f3f5;border:1px solid transparent;border-radius:8px;}
+.choice.selected.pass{background:#e7f6ec;color:#15803d;}
+.choice.selected.fail{background:#fdeaea;color:#b91c1c;}
+.choice.selected.na{background:#eef0f2;color:#4b5563;}
+.upload-box{border:1.5px dashed #cbd5e1;background:#fff;}
+.site-badge{background:var(--accent-soft);color:var(--accent);}
+
+/* Tables */
+.table{border:1px solid var(--line);box-shadow:none;}
+.table th{background:#f8f9fa;color:#6b7280;}
+
+/* Dialogs */
+dialog{box-shadow:0 10px 40px rgba(0,0,0,.18);border-radius:14px;}

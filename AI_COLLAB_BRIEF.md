@@ -60,6 +60,16 @@ Mobile layout is handled across all three CSS files via `@media(max-width:900px)
 
 ## Changelog
 
+### 2026-12-08 (4) — Claude (Opus 4.8): minimal theme + sync endpoint test
+**Scope/decision:** Added a minimal flat theme and tested the Google backend endpoint.
+
+**Files changed:**
+- `minimal.css` (new) — loaded **last** in `index.html` (after `professional.css`), so it wins. Flattens the UI: neutral greys + one muted teal accent (`#0f766e`), no gradients, 1px borders, minimal shadows. Overrides only; the 3 existing CSS files are untouched. To revert the look, remove the `<link>` to it.
+- `index.html` — link `minimal.css`.
+- `sw.js` — precache `minimal.css`; `CACHE` v8 → v9.
+
+**Sync test (IMPORTANT, unresolved):** POSTed a test payload to the deployed `/exec` with `curl` → **HTTP 401** + Google Drive "cannot open file" page. The Web App is deployed with access **"Only myself"**, so the PWA on field devices **cannot write** to Sheet/Drive, and because the client uses `mode:'no-cors'` the failure is **silent** (Sync button still looks successful). **Fix:** re-deploy the Apps Script Web App with **Who has access: Anyone** (New version). The script still runs as the owner and never sets public permissions, so the Drive folder/files stay private — only the endpoint becomes callable without a Google login. After the user redeploys, re-run the curl test; a working deploy returns `200 {"ok":true}` and a row appears in the sheet.
+
 ### 2026-12-08 (3) — Claude (Opus 4.8): real site data for the 26-site photo register
 **Scope/decision:** User clarified the two jobs are distinct — **26 = installation sites (team photographs the towers)**, **21 = Stationary test points**. Loaded real site data from `Tomorrow LAND Config.xlsx` (SiteData sheet) into the 26-site register. 21 stations untouched.
 
