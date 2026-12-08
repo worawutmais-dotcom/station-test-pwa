@@ -60,6 +60,23 @@ Mobile layout is handled across all three CSS files via `@media(max-width:900px)
 
 ## Changelog
 
+### 2026-12-08 (3) — Claude (Opus 4.8): real site data for the 26-site photo register
+**Scope/decision:** User clarified the two jobs are distinct — **26 = installation sites (team photographs the towers)**, **21 = Stationary test points**. Loaded real site data from `Tomorrow LAND Config.xlsx` (SiteData sheet) into the 26-site register. 21 stations untouched.
+
+**Files changed:**
+- `app.js` — `SITES` rebuilt as 26 real installation sites, ordered TL01–TL25 + Hall. New format **`[SiteID, lon, lat, nameEng]`** (was `[name, lon, lat]`; the 4th element is additive so old 3-way destructures still work). 22 sites have real coords/names from the config; **TL06M, TL07M, TL17M, TL18M are not in the config file → coords `null`** and render as "รอพิกัด".
+  - `sites()` table now has a **ชื่อ** column and guards null coords.
+  - `exportPptx` tower slide: added name column, guards null coords, updated caption ("ไซต์ติดตั้ง 26 จุด … แยกจากจุด Stationary 21 จุด").
+  - `syncGoogle` upsertTower now sends `siteNameEng`.
+- `apps_script/Code.gs` — `Tower Photos` sheet: `KML Site` → `Site ID` + new `Site Name` column.
+- `sw.js` — `CACHE` v7 → v8.
+
+**Validation:** `node --check` passes; 26 SITES rows confirmed.
+
+**Limitations / open items:**
+- **Need coords for TL06M, TL07M, TL17M, TL18M** (absent from the config export) — user to supply.
+- SITES order changed, and tower records are keyed by array index (`${round}:tower:${i}`). No field data exists yet, so no migration needed; if any tower photos were already captured they would re-map — re-capture after this change.
+
 ### 2026-12-08 (2) — Claude (Opus 4.8): Thai UI localization + live Apps Script URL
 **Scope/decision:** Translated all on-screen UI to Thai and wired the deployed Apps Script URL so sync works out of the box.
 

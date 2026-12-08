@@ -38,10 +38,10 @@ function upsertStation_(p) {
   upsertByKey_(sh,k,[k,p.round.name,p.round.date,p.stationNo,p.stationName,JSON.stringify(p.results||{}),p.photoCount||0,p.ooklaCount||0,new Date()]);
 }
 function upsertTower_(p) {
-  const h = ['Record Key','Round','Round Date','KML Site','Latitude','Longitude','Tower Photos','Last Sync'];
+  const h = ['Record Key','Round','Round Date','Site ID','Site Name','Latitude','Longitude','Tower Photos','Last Sync'];
   const sh = getSheet_(p.sheetId,'Tower Photos',h);
   const k = `${p.round.name}|TOWER|${p.siteName}`;
-  upsertByKey_(sh,k,[k,p.round.name,p.round.date,p.siteName,p.latitude,p.longitude,p.photoCount||0,new Date()]);
+  upsertByKey_(sh,k,[k,p.round.name,p.round.date,p.siteName,p.siteNameEng||'',p.latitude,p.longitude,p.photoCount||0,new Date()]);
 }
 function getFolder_(root, path) {
   let cur = root;
