@@ -1,0 +1,5 @@
+.station-map-card { margin-bottom: 20px; }
+.station-map { position: relative; overflow: hidden; border: 1px solid #cddbe1; border-radius: 10px; background: #e8eef0; line-height: 0; }
+.station-map > img { width: 100%; height: auto; display: block; }
+.map-pin { position: absolute; transform: translate(-50%, -50%); width: 29px; height: 29px; min-width: 29px; padding: 0; border-radius: 50%; background: #007c91; color: #fff; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(16,42,67,.55); font-size: 12px; line-height: 25px; }
+.map-pin:hover { background: #d84b3f; transform: translate(-50%, -50%) scale(1.18); z-index: 2; }

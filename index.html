@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102a43" />
+    <meta name="description" content="Offline-first station test and RF site photo collection." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="map.css" />
+    <title>Station Test | Tomorrowland Thailand</title>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark">ST</span><div><strong>Station Test</strong><small>Tomorrowland Thailand</small></div></div>
+        <nav id="nav" aria-label="Primary navigation">
+          <button class="nav-link active" data-view="dashboard">Dashboard</button>
+          <button class="nav-link" data-view="stations">21 Stations</button>
+          <button class="nav-link" data-view="sites">26 Tower Sites</button>
+          <button class="nav-link" data-view="compare">R1 / R2 / R3 Compare</button>
+          <button class="nav-link" data-view="report">Export PPTX</button>
+        </nav>
+        <div class="sidebar-bottom"><span class="sync-dot" id="syncDot"></span><span id="syncText">Local draft</span><button id="settingsBtn" class="link-button">Integration settings</button></div>
+      </aside>
+      <main>
+        <header class="topbar"><div><p class="eyebrow">FIELD QUALITY COLLECTION</p><h1 id="pageTitle">Dashboard</h1></div><div class="round-picker"><label for="roundSelect">Active round</label><select id="roundSelect"></select><button id="syncBtn" class="secondary">Sync Google</button><button id="newRoundBtn" class="secondary">+ New round</button></div></header>
+        <section id="app" aria-live="polite"></section>
+      </main>
+    </div>
+    <dialog id="settingsDialog"><form method="dialog" class="dialog-form"><div class="dialog-head"><h2>Google integration</h2><button value="cancel" class="icon-button">×</button></div><p>Deploy the supplied Apps Script, then paste its Web App URL. Photos are uploaded to the specified private Drive folder; results are recorded in Google Sheets.</p><label>Apps Script Web App URL<input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" /></label><label>Google Sheet ID<input id="sheetId" type="text" placeholder="Spreadsheet ID" /></label><label>Private Drive Folder ID<input id="driveFolderId" type="text" value="1DtzDd3UBNFGFmbhv7f-EjJqkzTA9Yjhl" /></label><div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="saveSettingsBtn" value="default">Save settings</button></div></form></dialog>
+    <dialog id="roundDialog"><form method="dialog" class="dialog-form"><div class="dialog-head"><h2>New test round</h2><button value="cancel" class="icon-button">×</button></div><label>Round name<input id="roundName" required maxlength="20" placeholder="R2" /></label><label>Test date<input id="roundDate" type="date" required /></label><label>Notes<textarea id="roundNotes" rows="3" placeholder="Scope or operational note"></textarea></label><div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="saveRoundBtn" value="default">Create round</button></div></form></dialog>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
