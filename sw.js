@@ -1,4 +1,4 @@
-const CACHE = 'station-test-v6';
+const CACHE = 'station-test-v7';
 const ASSETS = ['./','./index.html','./styles.css','./map.css','./professional.css','./app.js','./manifest.webmanifest','./assets/station-test-map-21.png','./assets/icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
 self.addEventListener('activate', e => e.waitUntil(
