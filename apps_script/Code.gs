@@ -17,6 +17,22 @@ function doPost(e) {
   }
 }
 
+// Read-only round status for the mobile map. It intentionally excludes photos and
+// full test payloads so field devices download only the 21-point summary.
+function doGet(e) {
+  try {
+    const sheetId = e.parameter.sheetId;
+    const round = e.parameter.round;
+    if (!sheetId || !round) throw new Error('Missing sheetId or round');
+    const sh = SpreadsheetApp.openById(sheetId).getSheetByName('Station Results');
+    const rows = sh && sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues() : [];
+    const stations = rows.filter(r => String(r[1]) === round).map(r => ({stationNo:r[3],stationName:r[4],locationPhotos:r[6],ooklaScreenshots:r[7],updatedAt:r[8]}));
+    return ContentService.createTextOutput(JSON.stringify({ok:true,round,stations})).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ok:false,error:String(err)})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
 function getSheet_(id, name, headers) {
   const ss = SpreadsheetApp.openById(id);
   let sh = ss.getSheetByName(name);
