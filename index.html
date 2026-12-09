@@ -26,13 +26,14 @@
         <div class="sidebar-bottom"><span class="sync-dot" id="syncDot"></span><span id="syncText">บันทึกในเครื่อง</span><button id="settingsBtn" class="link-button">ตั้งค่าการเชื่อมต่อ</button></div>
       </aside>
       <main>
-        <header class="topbar"><div><p class="eyebrow">เก็บข้อมูลคุณภาพหน้างาน</p><h1 id="pageTitle">หน้าหลัก</h1></div><div class="round-picker"><label for="roundSelect">รอบทดสอบปัจจุบัน</label><select id="roundSelect"></select><button id="syncBtn" class="secondary">ซิงก์ Google</button><button id="newRoundBtn" class="secondary">+ สร้างรอบ</button></div></header>
+        <header class="topbar"><div><p class="eyebrow">เก็บข้อมูลคุณภาพหน้างาน</p><h1 id="pageTitle">หน้าหลัก</h1></div><div class="round-picker"><label for="roundSelect">รอบทดสอบปัจจุบัน</label><select id="roundSelect"></select><button id="syncBtn" class="secondary">เข้าสู่ระบบทีม</button><button id="newRoundBtn" class="secondary">+ สร้างรอบ</button></div></header>
         <section id="app" aria-live="polite"></section>
       </main>
     </div>
     <dialog id="settingsDialog"><form method="dialog" class="dialog-form"><div class="dialog-head"><h2>เชื่อมต่อ Google</h2><button value="cancel" class="icon-button">×</button></div><p>เผยแพร่ Apps Script ที่ให้ไว้ แล้ววาง Web App URL รูปจะถูกอัปโหลดเข้า Drive ส่วนตัว และผลทดสอบจะบันทึกลง Google Sheets</p><label>Apps Script Web App URL<input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" /></label><label>Google Sheet ID<input id="sheetId" type="text" placeholder="รหัส Spreadsheet" /></label><label>Private Drive Folder ID<input id="driveFolderId" type="text" value="1DtzDd3UBNFGFmbhv7f-EjJqkzTA9Yjhl" /></label><div class="dialog-actions"><button value="cancel" class="secondary">ยกเลิก</button><button id="saveSettingsBtn" value="default">บันทึกการตั้งค่า</button></div></form></dialog>
     <dialog id="roundDialog"><form method="dialog" class="dialog-form"><div class="dialog-head"><h2>สร้างรอบทดสอบ</h2><button value="cancel" class="icon-button">×</button></div><label>ชื่อรอบ<input id="roundName" required maxlength="20" placeholder="R2" /></label><label>วันที่ทดสอบ<input id="roundDate" type="date" required /></label><label>หมายเหตุ<textarea id="roundNotes" rows="3" placeholder="ขอบเขตงานหรือหมายเหตุปฏิบัติการ"></textarea></label><div class="dialog-actions"><button value="cancel" class="secondary">ยกเลิก</button><button id="saveRoundBtn" value="default">สร้างรอบ</button></div></form></dialog>
     <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="media-id.js"></script>
     <script src="field-state.js"></script>
     <script src="app.js"></script>

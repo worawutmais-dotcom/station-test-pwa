@@ -36,6 +36,9 @@ const STATE_KEY = 'station-test-state-v1';
 let activeView = 'dashboard';
 let selectedStation = null;
 let selectedSite = null;
+const TEAM_URL = 'https://nutvfsmcpbgbmhmxwubl.supabase.co';
+const TEAM_KEY = 'sb_publishable_bn8monWqq3AmqsVE5g1rpA_C-jvSyCi';
+const teamDb = window.supabase?.createClient(TEAM_URL, TEAM_KEY);
 
 const defaultState = () => ({
   settings:{scriptUrl:'https://script.google.com/macros/s/AKfycbwxeSe4CUN9jXkMJFlbfPqrwuqJ9f6Tu8m-mR9HH5P7DxjDBHeOEoEG2Wk3FCPX1xBd0A/exec',sheetId:'1yoJWwv9-KYJFLLilRZ9SkWh19TGvkt1jLfVci8IsyLE',driveFolderId:'1DtzDd3UBNFGFmbhv7f-EjJqkzTA9Yjhl'},
@@ -65,7 +68,7 @@ const app = document.querySelector('#app');
 const esc=s=>String(s||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 function setTitle(t){document.querySelector('#pageTitle').textContent=t;}
 function refreshRoundSelect(){const el=document.querySelector('#roundSelect');el.innerHTML=state.rounds.map(r=>`<option value="${r.id}" ${r.id===state.activeRound?'selected':''}>${esc(r.name)} · ${r.date}</option>`).join('');}
-function refreshSync(){const ready=Boolean(state.settings.scriptUrl&&state.settings.sheetId);document.querySelector('#syncText').textContent=ready?'พร้อมซิงก์ Google':'บันทึกในเครื่อง';document.querySelector('#syncDot').style.background=ready?'#8bc34a':'#f3b64b';}
+function refreshSync(){const online=Boolean(state.teamSignedIn);document.querySelector('#syncText').textContent=online?'เชื่อมต่อทีมแล้ว':'บันทึกในเครื่อง';document.querySelector('#syncDot').style.background=online?'#8bc34a':'#f3b64b';}
 function go(view){activeView=view;selectedStation=null;selectedSite=null;document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.view===view));render();}
 
 function resultStats(roundId=state.activeRound){const recs=Object.entries(state.records).filter(([k])=>k.startsWith(`${roundId}:`)).map(([,v])=>v);let pass=0,fail=0,na=0,total=0;recs.forEach(r=>Object.values(r.results).forEach(row=>Object.values(row).forEach(v=>{if(v){total++; if(v==='Pass')pass++;else if(v==='No Pass')fail++;else na++;}})));return {pass,fail,na,total,stations:recs.length,complete:recs.filter(r=>r.photos?.length).length};}
@@ -94,13 +97,63 @@ async function assetImage(path){const res=await fetch(path);return blobData(awai
 async function exportPptx(){if(!window.PptxGenJS){alert('PPTX library is unavailable. Connect to the internet once and try again.');return;}const btn=document.querySelector('#exportPptx');if(btn){btn.disabled=true;btn.textContent='Generating report…';}try{const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='Station Test PWA';pptx.lang=fieldState.reportLanguage();pptx.subject='Tomorrowland Station Test';pptx.title='Tomorrowland Station Test Performance Report';const blue='102A43',teal='007C91',lime='8BC34A',ink='334E68';const stats=resultStats();const rate=stats.total?Math.round(stats.pass/(stats.pass+stats.fail||1)*100):0;let s=pptx.addSlide();s.background={color:blue};addText(s,'Station Test Performance Report',.7,1.0,11,.5,30,'FFFFFF',true);addText(s,'Tomorrowland Thailand · Field Verification',.7,1.65,10,.3,18,'B8E986',true);addText(s,`Rounds: ${state.rounds.map(x=>x.name).join(' / ')}`, .7,2.15,8,.25,14,'D5E3E9');addText(s,`Generated ${new Date().toLocaleDateString('en-GB')}`, .7,6.7,7,.25,12,'D5E3E9');s=pptx.addSlide();addText(s,'Executive Summary',.55,.4,8,.4,25,blue,true);[['Stations tested',`${stats.stations} / 21`],['Pass rate',stats.total?`${rate}%`:'No test data'],['No Pass',String(stats.fail)],['Tower photos',`${Object.values(state.towers).filter(x=>x.photos?.filter(Boolean).length).length} / 26`]].forEach(([l,v],i)=>{const x=.65+i*3;s.addShape(pptx.ShapeType.roundRect,{x,y:1.2,w:2.55,h:1.35,rectRadius:.08,fill:{color:'EAF2F5'},line:{color:'D4E1E6'}});addText(s,v,x+.18,1.45,2.2,.4,23,teal,true);addText(s,l,x+.18,2.05,2.2,.2,11,ink,true);});addText(s,'Scope: 21 Station test points and 26 tower-photo sites. Pass rate excludes N/A results.',.7,3.2,10,.35,15,ink);s=pptx.addSlide();addText(s,'Test Point Coverage Map',.55,.35,8,.4,25,blue,true);const map=await assetImage('assets/station-test-map-21.png');s.addImage({data:map,x:.65,y:.95,w:11.35,h:5.65});s=pptx.addSlide();addText(s,'Round Comparison',.55,.4,8,.4,25,blue,true);const rows=state.rounds.map(r=>{const q=resultStats(r.id);const qRate=q.total?`${Math.round(q.pass/(q.pass+q.fail||1)*100)}%`:'—';return [r.name,r.date,String(q.pass),String(q.fail),qRate];});s.addTable([['Round','Test date','Pass','No Pass','Pass rate'],...rows],{x:.65,y:1.15,w:7.7,border:{type:'solid',color:'CAD9DF',pt:1},fontFace:'Aptos',fontSize:15,color:blue,rowH:.38,fill:'FFFFFF'});addText(s,'Use the comparison view to select any baseline and follow-up round. The same selection is reflected in the field table.',8.65,1.2,2.8,1.2,15,ink);const statusRows=STATIONS.map((name,i)=>{const r=state.records[key('station',i)];const p=fieldState.stationProgress(r);let pass=0,fail=0;Object.values(r?.results||{}).forEach(x=>Object.values(x).forEach(v=>{if(v==='Pass')pass++;if(v==='No Pass')fail++;}));return [String(i+1),name,`${p.locationPhotos}/3`,`${p.ooklaPhotos}/9`,`${pass}/${fail}`,p.complete?'Complete':'In progress'];});s=pptx.addSlide();addText(s,'Station Status and Evidence Readiness',.45,.35,10,.4,24,blue,true);s.addTable([['No.','Station','Location','Ookla','Pass/Fail','Status'],...statusRows],{x:.25,y:.85,w:12.7,border:{type:'solid',color:'D8E2E6',pt:.5},fontFace:'Aptos',fontSize:8.5,color:blue,rowH:.23,fill:'FFFFFF'});for(let i=0;i<STATIONS.length;i++){const r=state.records[key('station',i)];const ids=[...(r?.photos||[]),...Object.values(r?.ookla||{}).flat()].filter(Boolean);if(!ids.length)continue;s=pptx.addSlide();addText(s,`Station ${String(i+1).padStart(2,'0')} Evidence · ${STATIONS[i]}`,.45,.35,11.8,.35,22,blue,true);const pics=await Promise.all(ids.slice(0,6).map(localImage));pics.filter(Boolean).forEach((data,n)=>s.addImage({data,x:.55+(n%3)*4.05,y:1.0+Math.floor(n/3)*2.85,w:3.7,h:2.55,sizing:{type:'contain',x:.55+(n%3)*4.05,y:1.0+Math.floor(n/3)*2.85,w:3.7,h:2.55}}));}await pptx.writeFile({fileName:`Tomorrowland_Station_Test_${round().name}_EN.pptx`});}catch(e){console.error(e);alert(`Report export failed: ${e.message}`);}finally{if(btn){btn.disabled=false;btn.textContent='ส่งออกรายงาน PPTX';}}}
 document.querySelector('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view);});
 document.querySelector('#roundSelect').addEventListener('change',e=>{state.activeRound=e.target.value;save();render();});
-document.querySelector('#settingsBtn').addEventListener('click',()=>{for(const id of ['scriptUrl','sheetId','driveFolderId'])document.querySelector('#'+id).value=state.settings[id]||'';document.querySelector('#settingsDialog').showModal();});
-document.querySelector('#saveSettingsBtn').addEventListener('click',e=>{e.preventDefault();state.settings={scriptUrl:document.querySelector('#scriptUrl').value.trim(),sheetId:document.querySelector('#sheetId').value.trim(),driveFolderId:document.querySelector('#driveFolderId').value.trim()};save();document.querySelector('#settingsDialog').close();});
+document.querySelector('#settingsBtn').addEventListener('click',()=>document.querySelector('#settingsDialog').showModal());
 document.querySelector('#newRoundBtn').addEventListener('click',()=>{document.querySelector('#roundName').value=`R${state.rounds.length+1}`;document.querySelector('#roundDate').value=new Date().toISOString().slice(0,10);document.querySelector('#roundDialog').showModal();});
 document.querySelector('#saveRoundBtn').addEventListener('click',e=>{e.preventDefault();const name=document.querySelector('#roundName').value.trim(),date=document.querySelector('#roundDate').value;if(!name||!date)return;const id=`${name.toLowerCase().replace(/\W/g,'')}-${Date.now()}`;state.rounds.push({id,name,date,notes:document.querySelector('#roundNotes').value.trim()});state.activeRound=id;save();document.querySelector('#roundDialog').close();render();});
 async function postGoogle(action,payload){if(!state.settings.scriptUrl||!state.settings.sheetId)throw new Error('กรุณาตั้งค่า Apps Script URL และ Google Sheet ID ก่อน');await fetch(state.settings.scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,payload:{...payload,sheetId:state.settings.sheetId,driveFolderId:state.settings.driveFolderId}})});}
 async function uploadMedia(mediaId,meta){if(state.uploaded[mediaId])return;const media=await getMedia(mediaId);if(!media)return;const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(media.blob);});await postGoogle('uploadPhoto',{...meta,mediaId,name:media.name,mimeType:media.type,base64:data});state.uploaded[mediaId]=new Date().toISOString();save();}
 async function syncGoogle(){try{const btn=document.querySelector('#syncBtn');btn.disabled=true;btn.textContent='กำลังซิงก์…';const r=round();const stationRows=Object.entries(state.records).filter(([k])=>k.startsWith(`${state.activeRound}:station:`));for(const [,record] of stationRows){const stationName=STATIONS[record.station];await postGoogle('upsertStation',{round:r,stationNo:record.station+1,stationName,results:record.results,photoCount:record.photos.filter(Boolean).length,ooklaCount:Object.values(record.ookla).flat().filter(Boolean).length});for(const id of record.photos.filter(Boolean))await uploadMedia(id,{round:r.name,entityType:'Station',entityName:stationName,category:'Real location photo'});for(const [rat,ids] of Object.entries(record.ookla))for(const [n,id] of ids.entries())if(id)await uploadMedia(id,{round:r.name,entityType:'Station',entityName:stationName,category:`Ookla ${rat} sample ${n+1}`});}const towerRows=Object.entries(state.towers).filter(([k])=>k.startsWith(`${state.activeRound}:tower:`));for(const [,record] of towerRows){const [siteName,lon,lat,siteNameEng]=SITES[record.site];await postGoogle('upsertTower',{round:r,siteName,siteNameEng,latitude:lat,longitude:lon,photoCount:record.photos.filter(Boolean).length});for(const id of record.photos.filter(Boolean))await uploadMedia(id,{round:r.name,entityType:'Tower Site',entityName:siteName,category:'Tower photo'});}btn.textContent='ส่งซิงก์แล้ว';setTimeout(()=>{btn.textContent='ซิงก์ Google';btn.disabled=false;},1600);}catch(e){alert(e.message);const btn=document.querySelector('#syncBtn');btn.textContent='ซิงก์ Google';btn.disabled=false;}}
-document.querySelector('#syncBtn').addEventListener('click',syncGoogle);
+async function loadTeamRound(){
+  if(!teamDb)return;
+  const {data: rounds,error:roundError}=await teamDb.from('rounds').select('id,code,test_date,notes').order('test_date');
+  if(roundError)throw roundError;
+  state.rounds=rounds.map(r=>({id:r.id,name:r.code,date:r.test_date,notes:r.notes||''}));
+  if(!state.rounds.some(r=>r.id===state.activeRound))state.activeRound=state.rounds[0]?.id||state.activeRound;
+  const {data: rows,error:recordError}=await teamDb.from('station_round_status').select('*').eq('round_id',state.activeRound);
+  if(recordError)throw recordError;
+  rows.forEach(row=>{
+    const local={station:row.station_no-1,cloudId:row.id,revision:row.revision,results:row.test_results||{},photos:Array(row.location_photo_count).fill('cloud'),ookla:{'5G':Array(row.ookla_5g_count).fill('cloud'),'4G':Array(row.ookla_4g_count).fill('cloud'),'3G':Array(row.ookla_3g_count).fill('cloud')},updatedAt:row.updated_at};
+    state.records[`${state.activeRound}:station:${row.station_no-1}`]=local;
+  });
+  save();render();
+}
+async function uploadEvidence(mediaId,recordId,category,rat=null,sampleNo=null){
+  if(!mediaId||mediaId==='cloud')return;
+  const media=await getMedia(mediaId);if(!media)return;
+  const ext=(media.name||'photo.jpg').split('.').pop()||'jpg';
+  const path=`${state.activeRound}/station-${recordId}/${category}${rat?'-'+rat:''}${sampleNo?'-'+sampleNo:''}-${mediaId}.${ext}`;
+  const {error:uploadError}=await teamDb.storage.from('station-evidence').upload(path,media.blob,{contentType:media.type||'image/jpeg',upsert:true});
+  if(uploadError)throw uploadError;
+  const {error:rowError}=await teamDb.from('evidence').upsert({station_record_id:recordId,category,rat,sample_no:sampleNo,storage_path:path,original_filename:media.name,captured_at:media.createdAt||new Date().toISOString()},{onConflict:'storage_path'});
+  if(rowError)throw rowError;
+}
+async function syncStationToTeam(index){
+  if(!state.teamSignedIn){await loginAndSyncTeam();return;}
+  const record=stationRecord(index);if(!record.cloudId){await loadTeamRound();}
+  const fresh=stationRecord(index);if(!fresh.cloudId)throw new Error('ไม่พบข้อมูลสถานีในรอบทีม');
+  const {error}=await teamDb.from('station_records').update({test_results:fresh.results||{}}).eq('id',fresh.cloudId).eq('revision',fresh.revision||1);
+  if(error)throw error;
+  for(const id of fresh.photos||[])await uploadEvidence(id,fresh.cloudId,'location');
+  for(const rat of RATS)for(const [n,id] of (fresh.ookla[rat]||[]).entries())await uploadEvidence(id,fresh.cloudId,'ookla',rat,n+1);
+  await loadTeamRound();
+}
+async function loginAndSyncTeam(){
+  if(!teamDb){alert('ไม่สามารถเชื่อมต่อระบบทีมได้');return;}
+  const {data:{session}}=await teamDb.auth.getSession();
+  if(!session){
+    const email=prompt('กรอกอีเมลสำหรับเข้าสู่ระบบทีม');
+    if(!email)return;
+    const {error}=await teamDb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+    if(error){alert(error.message);return;}
+    alert('ส่งลิงก์เข้าสู่ระบบไปที่อีเมลแล้ว เปิดอีเมลและกดลิงก์ จากนั้นกลับมาที่แอป');
+    return;
+  }
+  state.teamSignedIn=true;save();
+  const button=document.querySelector('#syncBtn');button.disabled=true;button.textContent='กำลังโหลดทีม…';
+  try{await loadTeamRound();button.textContent='ซิงก์ทีมแล้ว';}catch(error){console.error(error);alert(`โหลดข้อมูลทีมไม่สำเร็จ: ${error.message}`);button.textContent='ซิงก์ทีม';}finally{button.disabled=false;}
+}
+document.querySelector('#syncBtn').addEventListener('click',loginAndSyncTeam);
+document.addEventListener('click',async e=>{const button=e.target.closest('[data-save-station]');if(!button||!state.teamSignedIn)return;const i=Number(button.dataset.saveStation);try{await syncStationToTeam(i);}catch(error){console.error(error);}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 refreshSync();render();
+teamDb?.auth.getSession().then(({data:{session}})=>{if(session){state.teamSignedIn=true;loadTeamRound().catch(console.error);}});
