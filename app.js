@@ -153,7 +153,7 @@ async function loginAndSyncTeam(){
   try{await loadTeamRound();button.textContent='ซิงก์ทีมแล้ว';}catch(error){console.error(error);alert(`โหลดข้อมูลทีมไม่สำเร็จ: ${error.message}`);button.textContent='ซิงก์ทีม';}finally{button.disabled=false;}
 }
 document.querySelector('#syncBtn').addEventListener('click',loginAndSyncTeam);
-document.addEventListener('click',async e=>{const button=e.target.closest('[data-save-station]');if(!button||!state.teamSignedIn)return;const i=Number(button.dataset.saveStation);try{await syncStationToTeam(i);}catch(error){console.error(error);}});
+document.addEventListener('click',async e=>{const button=e.target.closest('[data-save-station]');if(!button||!state.teamSignedIn)return;e.preventDefault();e.stopImmediatePropagation();const i=Number(button.dataset.saveStation);button.disabled=true;button.textContent='กำลังบันทึกทีม…';try{await syncStationToTeam(i);alert('บันทึกข้อมูลและรูปเข้าทีมแล้ว');}catch(error){console.error(error);alert(`บันทึกทีมไม่สำเร็จ: ${error.message}`);}finally{button.disabled=false;button.textContent='เสร็จสิ้นสถานี';}},true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 refreshSync();render();
 teamDb?.auth.getSession().then(({data:{session}})=>{if(session){state.teamSignedIn=true;loadTeamRound().catch(console.error);}});
