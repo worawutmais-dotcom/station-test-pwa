@@ -154,6 +154,15 @@ async function loginAndSyncTeam(){
 }
 document.querySelector('#syncBtn').addEventListener('click',loginAndSyncTeam);
 document.addEventListener('click',async e=>{const button=e.target.closest('[data-save-station]');if(!button||!state.teamSignedIn)return;e.preventDefault();e.stopImmediatePropagation();const i=Number(button.dataset.saveStation);button.disabled=true;button.textContent='กำลังบันทึกทีม…';try{await syncStationToTeam(i);alert('บันทึกข้อมูลและรูปเข้าทีมแล้ว');}catch(error){console.error(error);alert(`บันทึกทีมไม่สำเร็จ: ${error.message}`);}finally{button.disabled=false;button.textContent='เสร็จสิ้นสถานี';}},true);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+if('serviceWorker' in navigator){
+  let updateReloaded=false;
+  navigator.serviceWorker.register('./sw.js').then(registration=>{
+    registration.update();
+    setInterval(()=>registration.update(),60*60*1000);
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!updateReloaded){updateReloaded=true;window.location.reload();}
+  });
+}
 refreshSync();render();
 teamDb?.auth.getSession().then(({data:{session}})=>{if(session){state.teamSignedIn=true;loadTeamRound().catch(console.error);}});
