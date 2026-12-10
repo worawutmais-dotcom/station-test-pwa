@@ -16,7 +16,7 @@
   .nav-icon { font-size:20px; line-height:20px; font-weight:400; }
   .topbar { position:sticky; top:0; z-index:7; min-height:auto; padding:13px 16px; gap:10px; border-bottom:1px solid #dbe5e9; }
   .topbar .eyebrow { display:none; }.topbar h1 { font-size:20px; }
-  .round-picker { width:100%; display:grid; grid-template-columns:1fr auto auto; gap:7px; align-items:center; }.round-picker label { display:none; }.round-picker select { min-width:0; width:100%; margin:0; padding:9px; }.round-picker button { padding:9px 10px; font-size:12px; }.round-picker #syncBtn { display:none; }
+  .round-picker { width:100%; display:grid; grid-template-columns:1fr auto; gap:7px; align-items:center; }.round-picker label { display:none; }.round-picker select { min-width:0; width:100%; margin:0; padding:9px; }.round-picker button { padding:9px 10px; font-size:12px; }.round-picker #syncBtn { display:inline-flex; align-items:center; min-height:38px; }.round-picker #newRoundBtn { display:none; }
   #app { padding:16px; }.grid.kpis { grid-template-columns:repeat(2,1fr); gap:10px; }.metric-value { font-size:30px; }.card { padding:15px; border-radius:12px; }.desktop-kpi,.desktop-only { display:none; }
   .section-head { margin:22px 0 11px; align-items:center; }.section-head h2 { font-size:17px; }.section-head p { font-size:12px; }.section-head button { padding:9px 11px; font-size:12px; }
   .station-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }.station-card { padding:12px; min-height:118px; }.station-card h3 { font-size:14px; line-height:1.12; }.station-card p { font-size:11px; }.station-no { font-size:10px; }
