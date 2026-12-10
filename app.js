@@ -36,8 +36,8 @@ const STATE_KEY = 'station-test-state-v1';
 let activeView = 'dashboard';
 let selectedStation = null;
 let selectedSite = null;
-const TEAM_URL = 'https://nutvfsmcpbgbmhmxwubl.supabase.co';
-const TEAM_KEY = 'sb_publishable_bn8monWqq3AmqsVE5g1rpA_C-jvSyCi';
+const TEAM_URL = 'https://mjsegwkepoteyxsqnyds.supabase.co';
+const TEAM_KEY = 'sb_publishable_KGgxy7-OukfhxPJxfnUMvw_hAw__HX8';
 const teamDb = window.supabase?.createClient(TEAM_URL, TEAM_KEY);
 
 const defaultState = () => ({
